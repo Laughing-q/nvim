@@ -31,15 +31,6 @@ local config = {
 }
 vim.diagnostic.config(config)
 
-vim.lsp.handlers["textDocument/hover"] = vim.lsp.with(vim.lsp.handlers.hover, {
-	border = "single",
-})
-vim.lsp.handlers["textDocument/signatureHelp"] = vim.lsp.with(vim.lsp.handlers.signature_help, {
-	focusable = true,
-	style = "minimal",
-	border = "rounded",
-})
-
 -- suppress error messages from lang servers
 vim.notify = function(msg, log_level, _opts)
 	if msg:match("exit code") then
