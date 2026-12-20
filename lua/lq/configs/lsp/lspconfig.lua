@@ -4,10 +4,7 @@ require("lq.configs.lsp.ui")
 
 -- Highlight word
 local function setup_document_highlight(client, bufnr)
-	local status_ok, highlight_supported = pcall(function()
-		return client.supports_method("textDocument/documentHighlight")
-	end)
-	if not status_ok or not highlight_supported then
+	if not client:supports_method("textDocument/documentHighlight", bufnr) then
 		return
 	end
 	vim.cmd([[hi LspReferenceRead cterm=bold ctermbg=red guibg=#145b7d]])
@@ -55,8 +52,11 @@ local function lsp_keymaps(bufnr)
 	buf_set_keymap("n", "gl", "<cmd>lua vim.diagnostic.open_float()<CR>", opts)
 	buf_set_keymap("n", "[d", "<cmd>lua vim.diagnostic.goto_prev()<CR>zz", opts)
 	buf_set_keymap("n", "]d", "<cmd>lua vim.diagnostic.goto_next()<CR>zz", opts)
-	buf_set_keymap("n", "gs", "<cmd>lua vim.lsp.buf.signature_help()<CR>", opts)
-	buf_set_keymap("i", "<A-x>", "<cmd>lua vim.lsp.buf.signature_help()<CR>", opts)
+	local function signature_help()
+		vim.lsp.buf.signature_help({ border = "rounded", focusable = true, style = "minimal" })
+	end
+	vim.keymap.set("n", "gs", signature_help, { buffer = bufnr, silent = true })
+	vim.keymap.set("i", "<A-x>", signature_help, { buffer = bufnr, silent = true })
 	-- buf_set_keymap("n", "<space>q", "<cmd>lua vim.lsp.diagnostic.set_loclist()<CR>", opts)
 	-- buf_set_keymap("n", "<space>fm", "<cmd>lua vim.lsp.buf.formatting()<CR>", opts)
 	-- buf_set_keymap("v", "<space>ca", "<cmd>lua vim.lsp.buf.range_code_action()<CR>", opts)
